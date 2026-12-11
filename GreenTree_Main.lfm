@@ -12,6 +12,7 @@ object GTree: TGTree
   ShowInTaskBar = stNever
   LCLVersion = '4.99.0.0'
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   object btOk: TButton
     Left = 90
     Height = 25
@@ -763,5 +764,11 @@ object GTree: TGTree
     OnTimer = timerShutDownTimer
     Left = 50
     Top = 113
+  end
+  object timerPrinter: TTimer
+    Enabled = False
+    OnTimer = timerPrinterTimer
+    Left = 8
+    Top = 109
   end
 end

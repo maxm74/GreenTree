@@ -1,0 +1,12 @@
+{"version":1,"strings":[
+{"hash":112832565,"name":"ttimerframe.edtime.text","sourcebytes":[101,100,84,105,109,101],"value":"edTime"},
+{"hash":112765093,"name":"ttimerframe.eddate.text","sourcebytes":[101,100,68,97,116,101],"value":"edDate"},
+{"hash":305411,"name":"ttimerframe.label1.caption","sourcebytes":[68,97,121,115],"value":"Days"},
+{"hash":5205139,"name":"ttimerframe.label2.caption","sourcebytes":[72,111,117,114,115],"value":"Hours"},
+{"hash":67488403,"name":"ttimerframe.label3.caption","sourcebytes":[77,105,110,117,116,101,115],"value":"Minutes"},
+{"hash":20480,"name":"ttimerframe.rbin.caption","sourcebytes":[73,110,32],"value":"In "},
+{"hash":56567365,"name":"ttimerframe.rbdatetime.caption","sourcebytes":[68,97,116,101,32,47,32,84,105,109,101],"value":"Date / Time"},
+{"hash":21863,"name":"ttimerframe.rbnow.caption","sourcebytes":[78,111,119],"value":"Now"},
+{"hash":163210467,"name":"ttimerframe.label4.caption","sourcebytes":[83,101,99,111,110,100,115],"value":"Seconds"},
+{"hash":5966629,"name":"ttimerframe.lbtitle.caption","sourcebytes":[84,105,116,108,101],"value":"Title"}
+]}

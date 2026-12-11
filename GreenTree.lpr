@@ -12,8 +12,7 @@ uses
   AdvancedSingleInstance,
   Interfaces, // this includes the LCL widgetset
   LCLTranslator, gettext, Translations,
-  SysUtils, Forms, GreenTree_Main, GreenTree_TimerForm
-  { you can add units after this };
+  SysUtils, Forms, GreenTree_Main, GreenTree_TimerForm, GreenTree_TimerFrame;
 
 {$R *.res}
 

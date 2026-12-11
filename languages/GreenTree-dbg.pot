@@ -1,6 +1,18 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
+#: greentree_main.rserropenprinter
+msgid "Cannot open the printer. Check the name."
+msgstr ""
+
+#: greentree_main.rsgooffline
+msgid "Go Offline"
+msgstr ""
+
+#: greentree_main.rsgoonline
+msgid "Go Online"
+msgstr ""
+
 #: tgtree.btok.caption
 msgctxt "tgtree.btok.caption"
 msgid "&Ok"
@@ -68,15 +80,6 @@ msgstr ""
 msgid "Suspend..."
 msgstr ""
 
-#: tgtree_timerform.btok.caption
-msgctxt "tgtree_timerform.btok.caption"
-msgid "&Ok"
-msgstr ""
-
-#: tgtree_timerform.btok1.caption
-msgid "&Cancel"
-msgstr ""
-
 #: tgtree_timerform.caption
 msgid "Timer..."
 msgstr ""
@@ -85,27 +88,48 @@ msgstr ""
 msgid "Force"
 msgstr ""
 
-#: tgtree_timerform.cbintype.text
-msgid "minutes"
-msgstr ""
-
-#: tgtree_timerform.eddate.text
+#: ttimerframe.eddate.text
+msgctxt "ttimerframe.eddate.text"
 msgid "edDate"
 msgstr ""
 
-#: tgtree_timerform.edtime.text
+#: ttimerframe.edtime.text
+msgctxt "ttimerframe.edtime.text"
 msgid "edTime"
 msgstr ""
 
-#: tgtree_timerform.rbdatetime.caption
+#: ttimerframe.label1.caption
+msgid "Days"
+msgstr ""
+
+#: ttimerframe.label2.caption
+msgid "Hours"
+msgstr ""
+
+#: ttimerframe.label3.caption
+msgid "Minutes"
+msgstr ""
+
+#: ttimerframe.label4.caption
+msgid "Seconds"
+msgstr ""
+
+#: ttimerframe.lbtitle.caption
+msgid "Title"
+msgstr ""
+
+#: ttimerframe.rbdatetime.caption
+msgctxt "ttimerframe.rbdatetime.caption"
 msgid "Date / Time"
 msgstr ""
 
-#: tgtree_timerform.rbin.caption
+#: ttimerframe.rbin.caption
+msgctxt "ttimerframe.rbin.caption"
 msgid "In "
 msgstr ""
 
-#: tgtree_timerform.rbnow.caption
+#: ttimerframe.rbnow.caption
+msgctxt "ttimerframe.rbnow.caption"
 msgid "Now"
 msgstr ""
 

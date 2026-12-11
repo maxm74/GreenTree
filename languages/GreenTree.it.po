@@ -11,6 +11,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.8\n"
 
+#: greentree_main.rserropenprinter
+msgid "Cannot open the printer. Check the name."
+msgstr "Impossibile aprire la stampante. Verificare il nome."
+
+#: greentree_main.rsgooffline
+msgid "Go Offline"
+msgstr "Metti Offline"
+
+#: greentree_main.rsgoonline
+msgid "Go Online"
+msgstr "Metti Online"
+
 #: tgtree.btok.caption
 msgctxt "tgtree.btok.caption"
 msgid "&Ok"
@@ -78,15 +90,6 @@ msgstr "Spegni..."
 msgid "Suspend..."
 msgstr "Sospendi..."
 
-#: tgtree_timerform.btok.caption
-msgctxt "tgtree_timerform.btok.caption"
-msgid "&Ok"
-msgstr ""
-
-#: tgtree_timerform.btok1.caption
-msgid "&Cancel"
-msgstr "&Annulla"
-
 #: tgtree_timerform.caption
 msgid "Timer..."
 msgstr ""
@@ -95,26 +98,48 @@ msgstr ""
 msgid "Force"
 msgstr "Forza"
 
-#: tgtree_timerform.cbintype.text
-msgid "minutes"
-msgstr "minuti"
-
-#: tgtree_timerform.eddate.text
+#: ttimerframe.eddate.text
+msgctxt "ttimerframe.eddate.text"
 msgid "edDate"
 msgstr ""
 
-#: tgtree_timerform.edtime.text
+#: ttimerframe.edtime.text
+msgctxt "ttimerframe.edtime.text"
 msgid "edTime"
 msgstr ""
 
-#: tgtree_timerform.rbdatetime.caption
+#: ttimerframe.label1.caption
+msgid "Days"
+msgstr "Giorni"
+
+#: ttimerframe.label2.caption
+msgid "Hours"
+msgstr "Ore"
+
+#: ttimerframe.label3.caption
+msgid "Minutes"
+msgstr "Minuti"
+
+#: ttimerframe.label4.caption
+msgid "Seconds"
+msgstr "Secondi"
+
+#: ttimerframe.lbtitle.caption
+msgid "Title"
+msgstr "Titolo"
+
+#: ttimerframe.rbdatetime.caption
+msgctxt "ttimerframe.rbdatetime.caption"
 msgid "Date / Time"
 msgstr "Data / Ora"
 
-#: tgtree_timerform.rbin.caption
+#: ttimerframe.rbin.caption
+msgctxt "ttimerframe.rbin.caption"
 msgid "In "
 msgstr "Tra "
 
-#: tgtree_timerform.rbnow.caption
+#: ttimerframe.rbnow.caption
+msgctxt "ttimerframe.rbnow.caption"
 msgid "Now"
 msgstr "Adesso"
+

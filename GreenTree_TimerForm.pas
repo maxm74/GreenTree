@@ -6,33 +6,26 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls,
-  EditBtn, Spin;
+  EditBtn, Spin, Buttons, GreenTree_TimerFrame;
 
 type
 
   { TGTree_TimerForm }
 
   TGTree_TimerForm = class(TForm)
-    btOk: TButton;
-    btOk1: TButton;
-    cbInType: TComboBox;
+    btCancel: TBitBtn;
     cbForce: TCheckBox;
-    edDate: TDateEdit;
-    edIn: TSpinEdit;
     Panel1: TPanel;
-    rbNow: TRadioButton;
-    rbIn: TRadioButton;
-    rbDateTime: TRadioButton;
-    edTime: TTimeEdit;
-    procedure rbDateTimeChange(Sender: TObject);
-    procedure rbInChange(Sender: TObject);
-    procedure rbNowChange(Sender: TObject);
+    timeFrame: TTimerFrame;
+    procedure rbDateTimeClick(Sender: TObject);
+    procedure rbInClick(Sender: TObject);
+    procedure rbNowClick(Sender: TObject);
 
   private
-     procedure UI_Update;
+    ResSeconds: QWord;
 
   public
-     class function Execute(ATitle:String; var ASeconds: QWord; var AForce: Boolean): Boolean;
+    class function Execute(const ACaption, ATitle:String; const AForceVisible: Boolean; var ASeconds: QWord; out AForce: Boolean): Boolean;
   end;
 
 var
@@ -46,36 +39,29 @@ uses DateUtils;
 
 { TGTree_TimerForm }
 
-procedure TGTree_TimerForm.rbInChange(Sender: TObject);
+procedure TGTree_TimerForm.rbDateTimeClick(Sender: TObject);
 begin
-  rbDateTime.Checked:= not(rbIn.Checked);
-  rbNow.Checked:= rbDateTime.Checked;
-  UI_Update;
+  ResSeconds:= SecondsBetween(Now, timeFrame.edDate.Date+timeFrame.edTime.Time)
 end;
 
-procedure TGTree_TimerForm.rbNowChange(Sender: TObject);
+procedure TGTree_TimerForm.rbInClick(Sender: TObject);
 begin
-  rbIn.Checked:= not(rbNow.Checked);
-  rbDateTime.Checked:= rbIn.Checked;
-  UI_Update;
+  ResSeconds:= timeFrame.edIn_D.Value*86400+  //days
+               timeFrame.edIn_M.Value*60+     //minutes
+               timeFrame.edIn_H.Value*3600+   //hours
+               timeFrame.edIn_S.Value;        //seconds
 end;
 
-procedure TGTree_TimerForm.UI_Update;
+procedure TGTree_TimerForm.rbNowClick(Sender: TObject);
 begin
-  edIn.Enabled:= rbIn.Checked;
-  cbInType.Enabled:= rbIn.Checked;
-  edDate.Enabled:= rbDateTime.Checked;
-  edTime.Enabled:= rbDateTime.Checked;
+  ResSeconds:= 0;
 end;
 
-procedure TGTree_TimerForm.rbDateTimeChange(Sender: TObject);
-begin
-  rbIn.Checked:= not(rbDateTime.Checked);
-  rbNow.Checked:= rbIn.Checked;
-  UI_Update;
-end;
+class function TGTree_TimerForm.Execute(const ACaption, ATitle: String; const AForceVisible: Boolean;
+                                        var ASeconds: QWord; out AForce: Boolean): Boolean;
+var
+   TotalSeconds: QWord;
 
-class function TGTree_TimerForm.Execute(ATitle:String; var ASeconds: QWord; var AForce: Boolean): Boolean;
 begin
   Result:= False;
   try
@@ -85,27 +71,29 @@ begin
      if (GTree_TimerForm <> nil) then
      with GTree_TimerForm do
      try
-        Caption:='Timer '+ATitle;
-        edDate.Date:= Now;
+        Caption:='Timer '+ACaption;
+        cbForce.Visible:= AForceVisible;
+
+        timeFrame.lbTitle.Caption:= ATitle;
+        timeFrame.edDate.Date:= Now;
+        timeFrame.edTime.Time:= 0;
+
+        TotalSeconds:= ASeconds;
+        timeFrame.edIn_D.Value:= TotalSeconds div 86400;
+        TotalSeconds:= TotalSeconds mod 86400;
+        timeFrame.edIn_H.Value:= TotalSeconds div 3600;
+        TotalSeconds:= TotalSeconds mod 3600;
+        timeFrame.edIn_M.Value:= TotalSeconds div 60;
+        timeFrame.edIn_S.Value:= TotalSeconds mod 60;
+
         Result:= (ShowModal = mrOK);
 
         if Result then
         begin
           AForce:= cbForce.Checked;
-
-          if rbIn.Checked then
-          begin
-            Case cbInType.ItemIndex of
-            0: ASeconds:= edIn.Value*60;   //minutes
-            1: ASeconds:= edIn.Value*3600; //hours
-            2: ASeconds:= edIn.Value;      //seconds
-            3: ASeconds:= edIn.Value*86400;//days
-            end;
-          end
-          else if rbDateTime.Checked
-               then ASeconds:= SecondsBetween(Now, edDate.Date+edTime.Time)
-               else ASeconds:= 0;
+          ASeconds:= ResSeconds;
         end;
+
      finally
      end;
 

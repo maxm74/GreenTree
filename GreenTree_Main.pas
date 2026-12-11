@@ -8,7 +8,16 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   Menus, MM_ShutDown;
 
+resourcestring
+  rsErrOpenPrinter = 'Cannot open the printer. Check the name.';
+  rsGoOffline= 'Go Offline';
+  rsGoOnline= 'Go Online';
+
 type
+  TPrinterMenuItem = class(TMenuItem)
+  public
+    Timer: QWord;
+  end;
 
   { TGTree }
 
@@ -36,15 +45,18 @@ type
     Separator1: TMenuItem;
     Separator2: TMenuItem;
     timerShutDown: TTimer;
+    timerPrinter: TTimer;
     TrayIcon: TTrayIcon;
     procedure btOkClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
     procedure menuAboutClick(Sender: TObject);
     procedure menuCloseClick(Sender: TObject);
     procedure menuPrintersClick(Sender: TObject);
     procedure menuShutDisableClick(Sender: TObject);
     procedure menuShutDownClick(Sender: TObject);
     procedure menuPrinterClick(Sender: TObject);
+    procedure timerPrinterTimer(Sender: TObject);
     procedure timerShutDownTimer(Sender: TObject);
 
   private
@@ -54,6 +66,7 @@ type
 
     procedure FillPrintersMenu;
     procedure CheckXMas;
+    procedure PrinterON_OFF(const NomeStampante: String);
 
   public
 
@@ -127,8 +140,8 @@ var
 begin
   Result:= False;
 
-  Reg := TRegistry.Create(KEY_READ or KEY_WRITE);
   try
+    Reg := TRegistry.Create(KEY_READ or KEY_WRITE);
     Reg.RootKey := ARootKey;
 
     if IsWindows11OrGreater then
@@ -237,7 +250,11 @@ var
    newForce: Boolean;
 
 begin
-    if TGTree_TimerForm.Execute(TMenuItem(Sender).Caption, newCounter, newForce) then
+    //Pause the timer temporarily
+    timerShutDown.Enabled:= False;
+
+    newCounter:= CounterShutDown;
+    if TGTree_TimerForm.Execute(menuShutDown.Caption,  TMenuItem(Sender).Caption, True, newCounter, newForce) then
     begin
       ShutDownType:= TShutDownMode(TMenuItem(Sender).Tag);
       ShutDownForce:= newForce;
@@ -250,90 +267,74 @@ begin
              CounterShutDown:= newCounter;
              timerShutDown.Enabled:= True;
            end;
-    end;
+    end
+    else CounterShutDown:= 0; //Cancel previous Timer
 end;
 
 procedure TGTree.menuPrinterClick(Sender: TObject);
 var
-  HPrinter: THandle = 0;
-  PrinterInfo2: PPrinterInfo2 =  nil;
-  PrinterDefaults: TPrinterDefaults;
-  BytesNeeded, BytesReturned: DWORD;
-  NomeStampante: String;
+   newCounter: QWord;
+   newForce: Boolean;
+   fTitle: String;
+   curItem: TPrinterMenuItem absolute Sender;
 
 begin
+  if (curItem <> nil) then
   try
-    NomeStampante:= TMenuItem(Sender).Caption;
+    if (curItem.ImageIndex = -1)
+    then fTitle:= rsGoOffline
+    else fTitle:= rsGoOnline;
 
-    //Open the printer with the administrative permissions required to modify its status.
-    FillChar(PrinterDefaults, sizeof(TPrinterDefaults), 0);
-    PrinterDefaults.DesiredAccess:= PRINTER_ALL_ACCESS;
+    newCounter:= curItem.Timer;
 
-    if not(OpenPrinter(PChar(NomeStampante), @HPrinter, @PrinterDefaults))
-    then raise Exception.Create('Impossibile aprire la stampante. Verificare il nome.');
-
-    // Get Memory Size and allocate PrinterInfo2
-    GetPrinter(HPrinter, 2, nil, 0, @BytesNeeded);
-    if (BytesNeeded = 0) then exit;
-    GetMem(PrinterInfo2, BytesNeeded);
-
-    // Get Printer Data
-    if not(GetPrinter(HPrinter, 2, PByte(PrinterInfo2), BytesNeeded, @BytesReturned))
-    then RaiseLastOSError;
-
-    // Set WORK_OFFLINE Attribute
-    if ((PrinterInfo2^.Attributes and PRINTER_ATTRIBUTE_WORK_OFFLINE) <> 0)
-    then
-        // Rremove "Work Offline"
-        PrinterInfo2^.Attributes:= PrinterInfo2^.Attributes and not PRINTER_ATTRIBUTE_WORK_OFFLINE
-    else
-        // Add "Work Offline"
-        PrinterInfo2^.Attributes := PrinterInfo2^.Attributes or PRINTER_ATTRIBUTE_WORK_OFFLINE;
-
-    // Set New Attributes to Printer
-    if not SetPrinter(HPrinter, 2, PByte(PrinterInfo2), 0)
-    then RaiseLastOSError;
+    if TGTree_TimerForm.Execute(curItem.Caption, fTitle, False, newCounter, newForce) then
+    begin
+      if (newCounter = 0)
+      then PrinterON_OFF(curItem.Caption)
+      else begin
+             curItem.Timer:= newCounter;
+             timerPrinter.Enabled:= True;
+           end;
+    end;
 
   finally
-    // Liberiamo la memoria allocata
-    FreeMem(PrinterInfo2);
-
-    // 6. Chiudiamo l'handle della stampante
-    ClosePrinter(HPrinter);
   end;
 end;
 
-procedure TGTree.timerShutDownTimer(Sender: TObject);
-//var
-//   cmdProcess: TProcess;
+procedure TGTree.timerPrinterTimer(Sender: TObject);
+var
+   i, activeTimer: Integer;
+   curItem: TPrinterMenuItem;
 
+begin
+  if (menuPrinters.Count = 0)
+  then timerPrinter.Enabled:= False
+  else begin
+         activeTimer:= 0;
+
+         for i:=0 to menuPrinters.Count-1 do
+         begin
+           curItem:= TPrinterMenuItem(menuPrinters.Items[i]);
+           if (curItem.Timer > 0) then
+           begin
+             dec(curItem.Timer);
+             if (curItem.Timer = 0)
+             then PrinterON_OFF(curItem.Caption)
+             else inc(activeTimer);
+           end;
+         end;
+
+         timerPrinter.Enabled:= (activeTimer > 0);
+       end;
+end;
+
+procedure TGTree.timerShutDownTimer(Sender: TObject);
 begin
   dec(CounterShutDown);
   if (CounterShutDown = 0) then
   begin
     timerShutDown.Enabled:= False;
     ShutDown(ShutDownType, ShutDownForce);
-    //LockWorkStation();
-(*    try
-       cmdProcess:= TProcess.Create(nil);
-       cmdProcess.CurrentDirectory:= ExtractFilePath(ParamStr(0));
-       cmdProcess.StartupOptions:=[suoUseShowWindow];
-       {$ifopt D+}
-       cmdProcess.Executable :='c:\Windows\notepad.exe';
-       cmdProcess.ShowWindow := swoShow;
-       {$else}
-       cmdProcess.Executable :='c:\Windows\System32\shutdown.exe -s -f -t now';
-       cmdProcess.Options:=[poDetached];
-       cmdProcess.ShowWindow := swoHIDE;
-       {$endif}
-       //cmdProcess.Parameters:='-s -f -t now';
-       //cmdProcess.Executable:= cmdProcess.CurrentDirectory+cmdProcess.Executable; //+' -s -f -t now';
-       cmdProcess.Execute;
-
-    finally
-      cmdProcess.Free;
-    end;
-    *)
   end;
 end;
 
@@ -345,7 +346,7 @@ var
   I: Integer;
   CurrentPrinter: PPrinterInfo2;
   curPrinterName: String;
-  curItem: TMenuItem;
+  curItem: TPrinterMenuItem;
 
 begin
   // PRINTER_ENUM_LOCAL find local, PRINTER_ENUM_CONNECTIONS find networks
@@ -362,17 +363,21 @@ begin
     if EnumPrinters(Flags, nil, 2, PByte(PrinterInfo2), BytesNeeded, @BytesNeeded, @PrintersReturned) then
     begin
       CurrentPrinter:= PrinterInfo2;
+
+      if (PrintersReturned = 0) then menuPrinters.Clear;
+
       for i:=0 to PrintersReturned-1 do
       begin
         curPrinterName:= StrPas(CurrentPrinter^.pPrinterName);
 
-        curItem:= menuPrinters.Find(curPrinterName);
+        curItem:= TPrinterMenuItem(menuPrinters.Find(curPrinterName));
         //If not Finded in Menu Add it
         if (curItem = nil) then
         begin
-          curItem:= TMenuItem.Create(Self);
+          curItem:= TPrinterMenuItem.Create(Self);
           curItem.Caption:= curPrinterName;
           curItem.OnClick:= @menuPrinterClick;
+          curItem.Timer:= 0;
           menuPrinters.Add(curItem);
         end;
 
@@ -409,6 +414,57 @@ begin
   end;
 end;
 
+procedure TGTree.PrinterON_OFF(const NomeStampante: String);
+var
+  HPrinter: THandle = 0;
+  PrinterInfo2: PPrinterInfo2 =  nil;
+  PrinterDefaults: TPrinterDefaults;
+  BytesNeeded, BytesReturned: DWORD;
+
+
+begin
+  try
+    //Open the printer with the administrative permissions required to modify its status.
+    FillChar(PrinterDefaults, sizeof(TPrinterDefaults), 0);
+    PrinterDefaults.DesiredAccess:= PRINTER_ALL_ACCESS;
+
+    if not(OpenPrinter(PChar(NomeStampante), @HPrinter, @PrinterDefaults))
+    then raise Exception.Create(rsErrOpenPrinter);
+
+    // Get Memory Size and allocate PrinterInfo2
+    GetPrinter(HPrinter, 2, nil, 0, @BytesNeeded);
+    if (BytesNeeded = 0) then exit;
+    GetMem(PrinterInfo2, BytesNeeded);
+
+    // Get Printer Data
+    if not(GetPrinter(HPrinter, 2, PByte(PrinterInfo2), BytesNeeded, @BytesReturned))
+    then RaiseLastOSError;
+
+    // Set WORK_OFFLINE Attribute
+    if ((PrinterInfo2^.Attributes and PRINTER_ATTRIBUTE_WORK_OFFLINE) <> 0)
+    then
+        // Remove "Work Offline"
+        PrinterInfo2^.Attributes:= PrinterInfo2^.Attributes and not PRINTER_ATTRIBUTE_WORK_OFFLINE
+    else
+        // Add "Work Offline"
+        PrinterInfo2^.Attributes:= PrinterInfo2^.Attributes or PRINTER_ATTRIBUTE_WORK_OFFLINE;
+
+    // Avoid Security Error ?
+    PrinterInfo2^.pSecurityDescriptor:= nil;
+    PrinterInfo2^.cJobs:= 0;
+    PrinterInfo2^.Status:= 0;
+    PrinterInfo2^.AveragePPM:= 0;
+
+    // Set New Attributes to Printer
+    if not SetPrinter(HPrinter, 2, PByte(PrinterInfo2), 0)
+    then RaiseLastOSError;
+
+  finally
+    FreeMem(PrinterInfo2);
+    ClosePrinter(HPrinter);
+  end;
+end;
+
 procedure TGTree.menuAboutClick(Sender: TObject);
 begin
   Visible:= True;
@@ -422,7 +478,14 @@ end;
 
 procedure TGTree.FormCreate(Sender: TObject);
 begin
+  if not(TrayIconAlwaysVisible(HKEY_CURRENT_USER, ParamStr(0))) //Try with Current User
+  then TrayIconAlwaysVisible(HKEY_LOCAL_MACHINE, ParamStr(0));   //if fails try with Local Machine
+
   CheckXMas;
+end;
+
+procedure TGTree.FormDestroy(Sender: TObject);
+begin
 end;
 
 end.
